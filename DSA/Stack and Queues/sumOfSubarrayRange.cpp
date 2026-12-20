@@ -51,3 +51,84 @@
 // Intuition
 // We can find the previous less element and the next less element for each element in the array. The previous less element is the first element to the left of the current element that is less than the current element. The next less element is the first element to the right of the current element that is less than the current element.
 // The number of subarrays in which the current element is the minimum is equal to the product of the distance to the previous less element and the distance to the next less element. We can then multiply this count by the value of the current element to get its contribution to the sum of subarray minimums. Finally, we can sum up all contributions and return the result modulo 10^9 + 7.
+
+#include <bits/stdc++.h>
+using namespace std;
+
+class Solution
+{
+public:
+    long long subArrayRanges(vector<int> &nums)
+    {
+        return sumOfSubarrayMax(nums) - sumOfSubarrayMin(nums);
+    }
+
+private:
+    long long sumOfSubarrayMin(vector<int> &nums)
+    {
+        int n = nums.size();
+
+        vector<int> prevMin(n, -1);
+        vector<int> nextMin(n, n);
+
+        stack<int> st;
+
+        for (int i = 0; i < n; ++i)
+        {
+            while (!st.empty() && nums[st.top()] > nums[i])
+            {
+                nextMin[st.top()] = i;
+                st.pop();
+            }
+            if (!st.empty())
+            {
+                prevMin[i] = st.top();
+            }
+            st.push(i);
+        }
+
+        long long sum = 0;
+        for (int i = 0; i < n; ++i)
+        {
+            long long leftCount = i - prevMin[i];
+            long long rightCount = nextMin[i] - i;
+            sum += (long long)nums[i] * leftCount * rightCount;
+        }
+
+        return sum;
+    }
+
+    long long sumOfSubarrayMax(vector<int> &nums)
+    {
+        int n = nums.size();
+
+        vector<int> prevMax(n, -1);
+        vector<int> nextMax(n, n);
+
+        stack<int> st;
+
+        for (int i = 0; i < n; ++i)
+        {
+            while (!st.empty() && nums[st.top()] < nums[i])
+            {
+                nextMax[st.top()] = i;
+                st.pop();
+            }
+            if (!st.empty())
+            {
+                prevMax[i] = st.top();
+            }
+            st.push(i);
+        }
+
+        long long sum = 0;
+        for (int i = 0; i < n; ++i)
+        {
+            long long leftCount = i - prevMax[i];
+            long long rightCount = nextMax[i] - i;
+            sum += (long long)nums[i] * leftCount * rightCount;
+        }
+
+        return sum;
+    }
+};
